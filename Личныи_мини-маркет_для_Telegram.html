@@ -1,0 +1,2817 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>MY GAME STORE — Личный мини-маркет</title>
+    <!-- Telegram WebApp SDK -->
+    <script src="https://telegram.org/js/telegram-web-app.js"></script>
+    <!-- Шрифт Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <style>
+        /* =========================================================
+           1. ПЕРЕМЕННЫЕ ТЕМЫ (СВЕТЛАЯ / ТЁМНАЯ + TELEGRAM THEME)
+           ========================================================= */
+        :root {
+            --bg-color: var(--tg-theme-bg-color, #ffffff);
+            --secondary-bg: var(--tg-theme-secondary-bg-color, #f2f3f5);
+            --text-color: var(--tg-theme-text-color, #111827);
+            --hint-color: var(--tg-theme-hint-color, #6b7280);
+            --link-color: var(--tg-theme-link-color, #2481cc);
+            --button-color: var(--tg-theme-button-color, #2481cc);
+            --button-text: var(--tg-theme-button-text-color, #ffffff);
+            --card-bg: var(--tg-theme-bg-color, #ffffff);
+            --card-border: rgba(0, 0, 0, 0.07);
+            --nav-bg: rgba(255, 255, 255, 0.88);
+            --sheet-bg: var(--tg-theme-bg-color, #ffffff);
+            --danger: #ef4444;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --shadow-sm: 0 2px 10px rgba(0, 0, 0, 0.04);
+            --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.08);
+            --radius-sm: 12px;
+            --radius-md: 16px;
+            --radius-lg: 22px;
+            --safe-top: env(safe-area-inset-top, 0px);
+            --safe-bottom: env(safe-area-inset-bottom, 0px);
+        }
+
+        [data-theme="dark"] {
+            --bg-color: #17212b;
+            --secondary-bg: #0e1621;
+            --text-color: #f3f4f6;
+            --hint-color: #8b9bb4;
+            --link-color: #6ab2f2;
+            --button-color: #5288c1;
+            --button-text: #ffffff;
+            --card-bg: #1e2c3a;
+            --card-border: rgba(255, 255, 255, 0.08);
+            --nav-bg: rgba(23, 33, 43, 0.92);
+            --sheet-bg: #17212b;
+            --shadow-sm: 0 2px 10px rgba(0, 0, 0, 0.2);
+            --shadow-md: 0 10px 28px rgba(0, 0, 0, 0.35);
+        }
+
+        /* =========================================================
+           2. БАЗОВЫЕ СТИЛИ И КОНТЕЙНЕР
+           ========================================================= */
+        * {
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        html, body {
+            margin: 0;
+            padding: 0;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background-color: var(--secondary-bg);
+            color: var(--text-color);
+            transition: background-color 0.25s ease, color 0.25s ease;
+            overscroll-behavior-y: none;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        button, input, select, textarea {
+            font-family: inherit;
+        }
+
+        .hidden { display: none !important; }
+
+        .app-shell {
+            max-width: 480px;
+            min-height: 100vh;
+            margin: 0 auto;
+            background-color: var(--bg-color);
+            position: relative;
+            padding-bottom: calc(88px + var(--safe-bottom));
+            box-shadow: 0 0 40px rgba(0, 0, 0, 0.08);
+            transition: background-color 0.25s ease;
+        }
+
+        /* =========================================================
+           3. ШАПКА И ПОИСК
+           ========================================================= */
+        .app-header {
+            position: sticky;
+            top: 0;
+            z-index: 20;
+            padding: calc(14px + var(--safe-top)) 16px 12px;
+            background-color: var(--nav-bg);
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
+            border-bottom: 1px solid var(--card-border);
+        }
+
+        .header-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+        }
+
+        .brand-box {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            min-width: 0;
+            flex: 1;
+        }
+
+        .brand-logo {
+            width: 40px;
+            height: 40px;
+            border-radius: 13px;
+            background: linear-gradient(135deg, var(--button-color), #6366f1);
+            color: #fff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            font-weight: 800;
+            flex-shrink: 0;
+            box-shadow: var(--shadow-sm);
+            overflow: hidden;
+        }
+
+        .brand-logo img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .brand-info {
+            min-width: 0;
+            flex: 1;
+        }
+
+        .brand-title {
+            margin: 0;
+            font-size: 16px;
+            font-weight: 800;
+            letter-spacing: -0.01em;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .brand-subtitle {
+            margin: 2px 0 0;
+            font-size: 11.5px;
+            color: var(--hint-color);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .header-actions {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-shrink: 0;
+        }
+
+        .icon-btn {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            border: 1px solid var(--card-border);
+            background-color: var(--secondary-bg);
+            color: var(--text-color);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 15px;
+            cursor: pointer;
+            transition: transform 0.15s ease, opacity 0.15s ease;
+        }
+
+        .icon-btn:active {
+            transform: scale(0.92);
+        }
+
+        .contact-btn {
+            height: 36px;
+            padding: 0 12px;
+            border-radius: 18px;
+            border: none;
+            background-color: var(--secondary-bg);
+            color: var(--link-color);
+            font-size: 12px;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            cursor: pointer;
+            transition: transform 0.15s ease;
+        }
+
+        .contact-btn:active {
+            transform: scale(0.95);
+        }
+
+        .search-wrap {
+            position: relative;
+            margin-top: 12px;
+        }
+
+        .search-icon {
+            position: absolute;
+            left: 13px;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 14px;
+            color: var(--hint-color);
+            pointer-events: none;
+        }
+
+        .search-input {
+            width: 100%;
+            padding: 10px 36px 10px 36px;
+            border-radius: 14px;
+            border: 1px solid transparent;
+            background-color: var(--secondary-bg);
+            color: var(--text-color);
+            font-size: 14px;
+            outline: none;
+            transition: border-color 0.2s ease;
+        }
+
+        .search-input:focus {
+            border-color: var(--link-color);
+        }
+
+        .search-input::placeholder {
+            color: var(--hint-color);
+            opacity: 0.8;
+        }
+
+        .search-clear {
+            position: absolute;
+            right: 10px;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 22px;
+            height: 22px;
+            border-radius: 50%;
+            border: none;
+            background-color: rgba(128, 128, 128, 0.25);
+            color: var(--text-color);
+            font-size: 11px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+        }
+
+        /* =========================================================
+           4. КОНТЕНТ, ФИЛЬТРЫ И БАННЕР
+           ========================================================= */
+        .main-content {
+            padding: 14px 16px 0;
+        }
+
+        .pills-row {
+            display: flex;
+            gap: 8px;
+            overflow-x: auto;
+            padding-bottom: 4px;
+            scrollbar-width: none;
+            -ms-overflow-style: none;
+        }
+
+        .pills-row::-webkit-scrollbar {
+            display: none;
+        }
+
+        .cat-pill {
+            flex-shrink: 0;
+            padding: 8px 14px;
+            border-radius: 14px;
+            border: 1px solid var(--card-border);
+            background-color: var(--secondary-bg);
+            color: var(--text-color);
+            font-size: 12.5px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            cursor: pointer;
+            transition: transform 0.15s ease, background-color 0.2s ease, color 0.2s ease;
+        }
+
+        .cat-pill.active {
+            background-color: var(--button-color);
+            color: var(--button-text);
+            border-color: transparent;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .cat-pill:active, .tag-pill:active {
+            transform: scale(0.95);
+        }
+
+        .tags-row {
+            margin-top: 8px;
+            gap: 6px;
+        }
+
+        .tag-pill {
+            flex-shrink: 0;
+            padding: 6px 11px;
+            border-radius: 10px;
+            border: none;
+            background-color: var(--secondary-bg);
+            color: var(--hint-color);
+            font-size: 11.5px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.15s ease, background-color 0.2s ease, color 0.2s ease;
+        }
+
+        .tag-pill.active {
+            background-color: var(--link-color);
+            color: #ffffff;
+        }
+
+        /* Главный баннер */
+        .featured-banner {
+            margin-top: 14px;
+            border-radius: var(--radius-lg);
+            padding: 18px;
+            color: #ffffff;
+            position: relative;
+            overflow: hidden;
+            cursor: pointer;
+            box-shadow: var(--shadow-md);
+            transition: transform 0.18s ease;
+        }
+
+        .featured-banner:active {
+            transform: scale(0.985);
+        }
+
+        .featured-inner {
+            position: relative;
+            z-index: 2;
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 12px;
+        }
+
+        .featured-badge {
+            display: inline-block;
+            padding: 4px 10px;
+            border-radius: 20px;
+            background: rgba(255, 255, 255, 0.22);
+            backdrop-filter: blur(6px);
+            font-size: 10.5px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            margin-bottom: 8px;
+        }
+
+        .featured-title {
+            margin: 0 0 6px;
+            font-size: 20px;
+            font-weight: 800;
+            line-height: 1.15;
+        }
+
+        .featured-desc {
+            margin: 0 0 14px;
+            font-size: 12.5px;
+            line-height: 1.4;
+            color: rgba(255, 255, 255, 0.92);
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
+        .featured-footer {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .featured-cta {
+            padding: 8px 16px;
+            border-radius: 12px;
+            border: none;
+            background: #ffffff;
+            color: #111827;
+            font-size: 12.5px;
+            font-weight: 800;
+            cursor: pointer;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+        }
+
+        .featured-meta {
+            font-size: 12px;
+            font-weight: 600;
+            color: rgba(255, 255, 255, 0.9);
+        }
+
+        .featured-icon {
+            width: 64px;
+            height: 64px;
+            border-radius: 18px;
+            background: rgba(255, 255, 255, 0.2);
+            backdrop-filter: blur(8px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 34px;
+            flex-shrink: 0;
+            overflow: hidden;
+        }
+
+        .featured-icon img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .featured-glow {
+            position: absolute;
+            right: -30px;
+            bottom: -40px;
+            width: 150px;
+            height: 150px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.18);
+            filter: blur(28px);
+            pointer-events: none;
+        }
+
+        /* Заголовок секции */
+        .section-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin: 18px 0 12px;
+        }
+
+        .section-title {
+            margin: 0;
+            font-size: 16px;
+            font-weight: 800;
+        }
+
+        .section-count {
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--hint-color);
+        }
+
+        /* =========================================================
+           5. КАРТОЧКИ ИГР В КАТАЛОГЕ
+           ========================================================= */
+        .catalog-list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .game-card {
+            background-color: var(--card-bg);
+            border: 1px solid var(--card-border);
+            border-radius: var(--radius-md);
+            padding: 12px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            cursor: pointer;
+            box-shadow: var(--shadow-sm);
+            transition: transform 0.15s ease;
+        }
+
+        .game-card:active {
+            transform: scale(0.985);
+        }
+
+        .rank-medal {
+            font-size: 14px;
+            font-weight: 800;
+            min-width: 26px;
+            text-align: center;
+            flex-shrink: 0;
+        }
+
+        .game-icon {
+            width: 56px;
+            height: 56px;
+            border-radius: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 28px;
+            flex-shrink: 0;
+            position: relative;
+            box-shadow: var(--shadow-sm);
+            overflow: hidden;
+        }
+
+        .game-icon img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .fav-dot {
+            position: absolute;
+            top: -3px;
+            right: -3px;
+            font-size: 12px;
+            filter: drop-shadow(0 1px 2px rgba(0,0,0,0.3));
+        }
+
+        .game-info {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .game-title-row {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .game-title {
+            margin: 0;
+            font-size: 14.5px;
+            font-weight: 700;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .game-desc {
+            margin: 3px 0 5px;
+            font-size: 12px;
+            color: var(--hint-color);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .game-meta {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 11px;
+            color: var(--hint-color);
+            font-weight: 600;
+            flex-wrap: wrap;
+        }
+
+        .meta-rating {
+            color: var(--warning);
+            font-weight: 700;
+        }
+
+        .platform-badge {
+            padding: 2px 6px;
+            border-radius: 6px;
+            background-color: var(--secondary-bg);
+            color: var(--hint-color);
+            font-size: 10px;
+            font-weight: 700;
+        }
+
+        .card-action-btn {
+            flex-shrink: 0;
+            padding: 8px 13px;
+            border-radius: 12px;
+            border: none;
+            background-color: var(--secondary-bg);
+            color: var(--link-color);
+            font-size: 12px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: transform 0.15s ease;
+        }
+
+        .card-action-btn:active {
+            transform: scale(0.93);
+        }
+
+        /* Пустое состояние */
+        .empty-state {
+            text-align: center;
+            padding: 44px 20px;
+        }
+
+        .empty-emoji {
+            font-size: 40px;
+            margin-bottom: 10px;
+        }
+
+        .empty-title {
+            margin: 0 0 6px;
+            font-size: 15px;
+            font-weight: 700;
+        }
+
+        .empty-sub {
+            margin: 0 0 14px;
+            font-size: 12.5px;
+            color: var(--hint-color);
+        }
+
+        /* =========================================================
+           6. ПРОФИЛЬ
+           ========================================================= */
+        .profile-card {
+            background-color: var(--card-bg);
+            border: 1px solid var(--card-border);
+            border-radius: var(--radius-lg);
+            padding: 16px;
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .profile-avatar {
+            width: 60px;
+            height: 60px;
+            border-radius: 18px;
+            background: linear-gradient(135deg, var(--button-color), #6366f1);
+            color: #fff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            font-weight: 800;
+            flex-shrink: 0;
+            overflow: hidden;
+        }
+
+        .profile-avatar img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+            margin-top: 14px;
+        }
+
+        .stat-box {
+            background-color: var(--secondary-bg);
+            border-radius: var(--radius-md);
+            padding: 14px;
+            text-align: center;
+        }
+
+        .stat-val {
+            font-size: 22px;
+            font-weight: 800;
+        }
+
+        .stat-lbl {
+            font-size: 11.5px;
+            color: var(--hint-color);
+            font-weight: 600;
+            margin-top: 2px;
+        }
+
+        .settings-group {
+            background-color: var(--card-bg);
+            border: 1px solid var(--card-border);
+            border-radius: var(--radius-md);
+            overflow: hidden;
+            margin-top: 14px;
+        }
+
+        .settings-item {
+            width: 100%;
+            padding: 14px 16px;
+            background: transparent;
+            border: none;
+            border-bottom: 1px solid var(--card-border);
+            color: var(--text-color);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            text-align: left;
+            cursor: pointer;
+            transition: background-color 0.15s ease;
+        }
+
+        .settings-item:last-child {
+            border-bottom: none;
+        }
+
+        .settings-item:active {
+            background-color: var(--secondary-bg);
+        }
+
+        .settings-left {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .settings-icon {
+            font-size: 18px;
+        }
+
+        .settings-title {
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .settings-sub {
+            font-size: 11.5px;
+            color: var(--hint-color);
+            margin-top: 2px;
+        }
+
+        .settings-action {
+            font-size: 12.5px;
+            font-weight: 700;
+            color: var(--link-color);
+        }
+
+        /* =========================================================
+           7. НИЖНЯЯ НАВИГАЦИЯ
+           ========================================================= */
+        .bottom-nav {
+            position: fixed;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 100%;
+            max-width: 480px;
+            z-index: 30;
+            background-color: var(--nav-bg);
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
+            border-top: 1px solid var(--card-border);
+            padding: 8px 8px calc(8px + var(--safe-bottom));
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 4px;
+        }
+
+        .nav-btn {
+            border: none;
+            background: transparent;
+            color: var(--hint-color);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 6px 4px;
+            border-radius: 14px;
+            cursor: pointer;
+            position: relative;
+            transition: color 0.2s ease, transform 0.15s ease;
+        }
+
+        .nav-btn:active {
+            transform: scale(0.94);
+        }
+
+        .nav-btn.active {
+            color: var(--link-color);
+        }
+
+        .nav-icon {
+            font-size: 20px;
+            line-height: 1;
+            margin-bottom: 4px;
+        }
+
+        .nav-label {
+            font-size: 11px;
+            font-weight: 600;
+        }
+
+        .nav-badge {
+            position: absolute;
+            top: 2px;
+            right: 22%;
+            min-width: 17px;
+            height: 17px;
+            padding: 0 5px;
+            border-radius: 10px;
+            background-color: var(--danger);
+            color: #ffffff;
+            font-size: 10px;
+            font-weight: 800;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* =========================================================
+           8. BOTTOM SHEETS (ШТОРКИ) И МОДАЛКИ
+           ========================================================= */
+        .sheet-backdrop {
+            position: fixed;
+            inset: 0;
+            z-index: 40;
+            background: rgba(0, 0, 0, 0.52);
+            display: flex;
+            align-items: flex-end;
+            justify-content: center;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.25s ease;
+        }
+
+        .sheet-backdrop.open {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .sheet-panel {
+            width: 100%;
+            max-width: 480px;
+            max-height: 92vh;
+            overflow-y: auto;
+            background-color: var(--sheet-bg);
+            border-radius: 24px 24px 0 0;
+            padding: 12px 18px calc(24px + var(--safe-bottom));
+            transform: translateY(100%);
+            transition: transform 0.3s cubic-bezier(0.32, 0.72, 0, 1);
+            box-shadow: 0 -10px 40px rgba(0, 0, 0, 0.25);
+        }
+
+        .sheet-backdrop.open .sheet-panel {
+            transform: translateY(0);
+        }
+
+        .sheet-handle {
+            width: 40px;
+            height: 5px;
+            border-radius: 4px;
+            background: rgba(128, 128, 128, 0.35);
+            margin: 0 auto 16px;
+        }
+
+        .sheet-head {
+            display: flex;
+            align-items: flex-start;
+            gap: 14px;
+            margin-bottom: 14px;
+        }
+
+        .sheet-close {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            border: none;
+            background-color: var(--secondary-bg);
+            color: var(--hint-color);
+            font-size: 13px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            flex-shrink: 0;
+        }
+
+        .info-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 8px;
+            margin-bottom: 14px;
+        }
+
+        .info-cell {
+            background-color: var(--secondary-bg);
+            border-radius: 12px;
+            padding: 9px 6px;
+            text-align: center;
+        }
+
+        .info-cell-val {
+            font-size: 12.5px;
+            font-weight: 800;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .info-cell-lbl {
+            font-size: 10px;
+            color: var(--hint-color);
+            font-weight: 600;
+            margin-top: 2px;
+        }
+
+        .sheet-box {
+            background-color: var(--secondary-bg);
+            border-radius: 14px;
+            padding: 13px 14px;
+            margin-bottom: 12px;
+        }
+
+        .sheet-box-title {
+            margin: 0 0 6px;
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            color: var(--hint-color);
+        }
+
+        .sheet-box-text {
+            margin: 0;
+            font-size: 13.5px;
+            line-height: 1.5;
+            white-space: pre-line;
+        }
+
+        /* Кнопки */
+        .btn-primary {
+            width: 100%;
+            padding: 14px 16px;
+            border-radius: 15px;
+            border: none;
+            background-color: var(--button-color);
+            color: var(--button-text);
+            font-size: 14.5px;
+            font-weight: 700;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            box-shadow: var(--shadow-sm);
+            transition: transform 0.15s ease, opacity 0.15s ease;
+        }
+
+        .btn-primary:active {
+            transform: scale(0.98);
+        }
+
+        .btn-secondary {
+            width: 100%;
+            padding: 12px 14px;
+            border-radius: 14px;
+            border: 1px solid var(--card-border);
+            background-color: var(--secondary-bg);
+            color: var(--text-color);
+            font-size: 13px;
+            font-weight: 700;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            transition: transform 0.15s ease;
+        }
+
+        .btn-secondary:active {
+            transform: scale(0.97);
+        }
+
+        .btn-danger {
+            background-color: rgba(239, 68, 68, 0.12);
+            color: var(--danger);
+            border-color: rgba(239, 68, 68, 0.2);
+        }
+
+        .btn-row-2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-top: 10px;
+        }
+
+        /* =========================================================
+           9. АДМИН-ПАНЕЛЬ И ФОРМЫ
+           ========================================================= */
+        .admin-tabs {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 6px;
+            background-color: var(--secondary-bg);
+            padding: 4px;
+            border-radius: 14px;
+            margin-bottom: 16px;
+        }
+
+        .admin-tab-btn {
+            padding: 9px 6px;
+            border-radius: 11px;
+            border: none;
+            background: transparent;
+            color: var(--hint-color);
+            font-size: 12px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: background-color 0.2s ease, color 0.2s ease;
+        }
+
+        .admin-tab-btn.active {
+            background-color: var(--card-bg);
+            color: var(--text-color);
+            box-shadow: var(--shadow-sm);
+        }
+
+        .form-group {
+            margin-bottom: 12px;
+        }
+
+        .form-label {
+            display: block;
+            font-size: 12px;
+            font-weight: 700;
+            color: var(--hint-color);
+            margin-bottom: 5px;
+        }
+
+        .form-input, .form-select, .form-textarea {
+            width: 100%;
+            padding: 11px 13px;
+            border-radius: 13px;
+            border: 1px solid var(--card-border);
+            background-color: var(--secondary-bg);
+            color: var(--text-color);
+            font-size: 14px;
+            outline: none;
+        }
+
+        .form-input:focus, .form-select:focus, .form-textarea:focus {
+            border-color: var(--link-color);
+        }
+
+        .form-textarea {
+            resize: vertical;
+            min-height: 76px;
+        }
+
+        .form-grid-2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+
+        .gradient-picker {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .grad-swatch {
+            width: 34px;
+            height: 34px;
+            border-radius: 10px;
+            border: 2px solid transparent;
+            cursor: pointer;
+            transition: transform 0.15s ease;
+        }
+
+        .grad-swatch.active {
+            border-color: var(--text-color);
+            transform: scale(1.1);
+        }
+
+        .checkbox-row {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 10px 12px;
+            border-radius: 12px;
+            background-color: var(--secondary-bg);
+            cursor: pointer;
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        .admin-game-item {
+            background-color: var(--secondary-bg);
+            border-radius: 14px;
+            padding: 10px 12px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 8px;
+        }
+
+        .pin-input {
+            width: 100%;
+            text-align: center;
+            font-size: 24px;
+            font-weight: 800;
+            letter-spacing: 0.35em;
+            padding: 14px;
+            border-radius: 16px;
+            border: 1px solid var(--card-border);
+            background-color: var(--secondary-bg);
+            color: var(--text-color);
+            outline: none;
+            margin-bottom: 14px;
+        }
+
+        .publish-note {
+            font-size: 12.5px;
+            line-height: 1.5;
+            color: var(--hint-color);
+            background-color: var(--secondary-bg);
+            border-radius: 14px;
+            padding: 12px 14px;
+            margin-bottom: 14px;
+        }
+
+        /* =========================================================
+           10. TOAST-УВЕДОМЛЕНИЯ
+           ========================================================= */
+        .toast {
+            position: fixed;
+            top: calc(16px + var(--safe-top));
+            left: 50%;
+            transform: translate(-50%, -24px);
+            z-index: 60;
+            padding: 10px 16px;
+            border-radius: 16px;
+            background: rgba(17, 24, 39, 0.94);
+            color: #ffffff;
+            font-size: 12.5px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            max-width: 90vw;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+            opacity: 0;
+            pointer-events: none;
+            transition: all 0.28s cubic-bezier(0.32, 0.72, 0, 1);
+        }
+
+        .toast.show {
+            transform: translate(-50%, 0);
+            opacity: 1;
+        }
+    </style>
+</head>
+<body>
+
+<div class="app-shell">
+
+    <!-- ШАПКА ПРИЛОЖЕНИЯ -->
+    <header class="app-header">
+        <div class="header-top">
+            <div class="brand-box">
+                <div id="brandLogo" class="brand-logo">🎮</div>
+                <div class="brand-info">
+                    <h1 id="brandTitle" class="brand-title">MY GAME STORE</h1>
+                    <p id="brandSubtitle" class="brand-subtitle">Личный каталог проверенных игр и приложений</p>
+                </div>
+            </div>
+            <div class="header-actions">
+                <button id="contactAuthorBtn" type="button" class="contact-btn" title="Связаться с автором">
+                    <span>✈️</span>
+                    <span>Автор</span>
+                </button>
+                <button id="themeToggleBtn" type="button" class="icon-btn" aria-label="Сменить тему">🌙</button>
+            </div>
+        </div>
+
+        <!-- Поиск (скрывается на вкладке Профиль) -->
+        <div id="searchWrap" class="search-wrap">
+            <span class="search-icon">🔍</span>
+            <input id="searchInput" type="text" class="search-input" placeholder="Поиск игр, приложений, тегов...">
+            <button id="searchClearBtn" type="button" class="search-clear hidden" aria-label="Очистить">✕</button>
+        </div>
+    </header>
+
+    <!-- ОСНОВНОЙ ЭКРАН КАТАЛОГА (Главная / Топ / Избранное) -->
+    <main id="catalogView" class="main-content">
+        <!-- Фильтры: категории и теги -->
+        <section id="filtersSection">
+            <div id="categoriesRow" class="pills-row"></div>
+            <div id="tagsRow" class="pills-row tags-row"></div>
+        </section>
+
+        <!-- Главный баннер «Выбор автора» -->
+        <section id="featuredSection"></section>
+
+        <!-- Заголовок списка -->
+        <div class="section-head">
+            <h2 id="sectionTitle" class="section-title">Каталог</h2>
+            <span id="sectionCount" class="section-count"></span>
+        </div>
+
+        <!-- Список карточек -->
+        <section id="catalogList" class="catalog-list"></section>
+
+        <!-- Пустое состояние -->
+        <section id="emptyState" class="empty-state hidden">
+            <div class="empty-emoji">🔎</div>
+            <p id="emptyTitle" class="empty-title">Ничего не найдено</p>
+            <p id="emptySub" class="empty-sub">Попробуйте изменить запрос или сбросить фильтры</p>
+            <button id="resetFiltersBtn" type="button" class="btn-secondary hidden" style="max-width: 200px; margin: 0 auto;">
+                Сбросить фильтры
+            </button>
+        </section>
+    </main>
+
+    <!-- ЭКРАН ПРОФИЛЯ -->
+    <main id="profileView" class="main-content hidden">
+        <!-- Карточка пользователя -->
+        <section class="profile-card">
+            <div id="profileAvatar" class="profile-avatar">👤</div>
+            <div style="min-width: 0; flex: 1;">
+                <h2 id="profileName" style="margin: 0; font-size: 16px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">Гость</h2>
+                <p id="profileHandle" style="margin: 3px 0 0; font-size: 12.5px; color: var(--link-color); font-weight: 600;">@guest</p>
+                <p id="profileEnv" style="margin: 3px 0 0; font-size: 11px; color: var(--hint-color);">Браузерный режим</p>
+            </div>
+        </section>
+
+        <!-- Статистика -->
+        <section class="stats-grid">
+            <div class="stat-box">
+                <div id="statDownloads" class="stat-val">0</div>
+                <div class="stat-lbl">Скачано</div>
+            </div>
+            <div class="stat-box">
+                <div id="statFavorites" class="stat-val">0</div>
+                <div class="stat-lbl">Избранное</div>
+            </div>
+        </section>
+
+        <!-- Мои загрузки -->
+        <div class="section-head">
+            <h3 class="section-title">Мои загрузки</h3>
+            <span id="myDownloadsCount" class="section-count"></span>
+        </div>
+        <section id="myDownloadsList" class="catalog-list"></section>
+        <div id="myDownloadsEmpty" class="sheet-box" style="text-align: center; color: var(--hint-color); font-size: 12.5px;">
+            Вы ещё не скачивали и не запускали игры
+        </div>
+
+        <!-- Настройки и Панель владельца -->
+        <div class="section-head">
+            <h3 class="section-title">Управление</h3>
+        </div>
+        <section class="settings-group">
+            <button id="profileThemeBtn" type="button" class="settings-item">
+                <div class="settings-left">
+                    <span id="profileThemeIcon" class="settings-icon">🌙</span>
+                    <div>
+                        <div class="settings-title">Тема оформления</div>
+                        <div id="profileThemeLabel" class="settings-sub">Светлая</div>
+                    </div>
+                </div>
+                <span class="settings-action">Сменить</span>
+            </button>
+
+            <button id="openAdminBtn" type="button" class="settings-item">
+                <div class="settings-left">
+                    <span class="settings-icon">🔐</span>
+                    <div>
+                        <div class="settings-title">Панель владельца</div>
+                        <div class="settings-sub">Добавление игр и публикация маркета</div>
+                    </div>
+                </div>
+                <span class="settings-action">Войти</span>
+            </button>
+        </section>
+    </main>
+
+    <!-- НИЖНЯЯ НАВИГАЦИЯ (4 ВКЛАДКИ) -->
+    <nav class="bottom-nav">
+        <button type="button" data-tab="home" class="nav-btn active">
+            <span class="nav-icon">🏠</span>
+            <span class="nav-label">Главная</span>
+        </button>
+        <button type="button" data-tab="top" class="nav-btn">
+            <span class="nav-icon">🏆</span>
+            <span class="nav-label">Топ</span>
+        </button>
+        <button type="button" data-tab="favorites" class="nav-btn">
+            <span class="nav-icon">❤️</span>
+            <span class="nav-label">Избранное</span>
+            <span id="favBadge" class="nav-badge hidden">0</span>
+        </button>
+        <button type="button" data-tab="profile" class="nav-btn">
+            <span class="nav-icon">👤</span>
+            <span class="nav-label">Профиль</span>
+        </button>
+    </nav>
+</div>
+
+<!-- =========================================================
+     ШТОРКА КАРТОЧКИ ИГРЫ (BOTTOM SHEET)
+     ========================================================= -->
+<div id="gameSheetBackdrop" class="sheet-backdrop">
+    <div class="sheet-panel">
+        <div class="sheet-handle"></div>
+
+        <div class="sheet-head">
+            <div id="sheetIcon" class="game-icon" style="width: 68px; height: 68px; font-size: 34px; border-radius: 18px;"></div>
+            <div style="flex: 1; min-width: 0;">
+                <h2 id="sheetTitle" style="margin: 0 0 4px; font-size: 18px; font-weight: 800; line-height: 1.2;"></h2>
+                <p id="sheetCat" style="margin: 0 0 8px; font-size: 12px; color: var(--hint-color); font-weight: 600;"></p>
+                <div id="sheetTags" style="display: flex; flex-wrap: wrap; gap: 5px;"></div>
+            </div>
+            <button id="closeGameSheetBtn" type="button" class="sheet-close" aria-label="Закрыть">✕</button>
+        </div>
+
+        <!-- Метрики игры -->
+        <div class="info-grid">
+            <div class="info-cell">
+                <div id="sheetRating" class="info-cell-val" style="color: var(--warning);">4.9 ★</div>
+                <div class="info-cell-lbl">Рейтинг</div>
+            </div>
+            <div class="info-cell">
+                <div id="sheetDownloads" class="info-cell-val">0</div>
+                <div class="info-cell-lbl">Скачали</div>
+            </div>
+            <div class="info-cell">
+                <div id="sheetSize" class="info-cell-val">—</div>
+                <div class="info-cell-lbl">Размер</div>
+            </div>
+            <div class="info-cell">
+                <div id="sheetVersion" class="info-cell-val">v1.0</div>
+                <div class="info-cell-lbl">Версия</div>
+            </div>
+        </div>
+
+        <!-- Платформа -->
+        <div class="sheet-box" style="display: flex; align-items: center; justify-content: space-between; padding: 10px 14px;">
+            <span style="font-size: 12px; color: var(--hint-color); font-weight: 600;">Платформа</span>
+            <span id="sheetPlatform" style="font-size: 12.5px; font-weight: 700;"></span>
+        </div>
+
+        <!-- Описание -->
+        <div class="sheet-box">
+            <h4 class="sheet-box-title">Описание</h4>
+            <p id="sheetDesc" class="sheet-box-text"></p>
+        </div>
+
+        <!-- Что нового -->
+        <div id="sheetWhatsNewWrap" class="sheet-box">
+            <h4 class="sheet-box-title">Что нового</h4>
+            <p id="sheetWhatsNew" class="sheet-box-text"></p>
+        </div>
+
+        <!-- Кнопки действий -->
+        <button id="sheetPrimaryActionBtn" type="button" class="btn-primary">
+            <span id="sheetPrimaryIcon">⬇️</span>
+            <span id="sheetPrimaryText">Скачать</span>
+        </button>
+
+        <div class="btn-row-2">
+            <button id="sheetFavBtn" type="button" class="btn-secondary">
+                <span id="sheetFavIcon">🤍</span>
+                <span id="sheetFavText">В избранное</span>
+            </button>
+            <button id="sheetShareBtn" type="button" class="btn-secondary">
+                <span>📤</span>
+                <span>Поделиться</span>
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- =========================================================
+     ШТОРКА ВВОДА PIN-КОДА ДЛЯ ВХОДА В АДМИНКУ
+     ========================================================= -->
+<div id="pinSheetBackdrop" class="sheet-backdrop">
+    <div class="sheet-panel">
+        <div class="sheet-handle"></div>
+        <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px;">
+            <h2 style="margin: 0; font-size: 18px; font-weight: 800;">🔐 Вход для владельца</h2>
+            <button id="closePinSheetBtn" type="button" class="sheet-close">✕</button>
+        </div>
+        <p style="margin: 0 0 14px; font-size: 13px; color: var(--hint-color);">
+            Введите PIN-код администратора (по умолчанию: <strong>1234</strong>)
+        </p>
+        <form id="pinForm">
+            <input id="pinInput" type="password" inputmode="numeric" maxlength="8" class="pin-input" placeholder="••••" autocomplete="off" required>
+            <button type="submit" class="btn-primary">Войти в панель</button>
+        </form>
+    </div>
+</div>
+
+<!-- =========================================================
+     ШТОРКА ПАНЕЛИ ВЛАДЕЛЬЦА (АДМИНКА)
+     ========================================================= -->
+<div id="adminSheetBackdrop" class="sheet-backdrop">
+    <div class="sheet-panel">
+        <div class="sheet-handle"></div>
+        <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px;">
+            <h2 style="margin: 0; font-size: 18px; font-weight: 800;">⚙️ Панель владельца</h2>
+            <button id="closeAdminSheetBtn" type="button" class="sheet-close">✕</button>
+        </div>
+
+        <!-- Вкладки админки -->
+        <div class="admin-tabs">
+            <button type="button" data-admin-tab="games" class="admin-tab-btn active">Игры</button>
+            <button type="button" data-admin-tab="market" class="admin-tab-btn">Маркет</button>
+            <button type="button" data-admin-tab="publish" class="admin-tab-btn">Публикация</button>
+        </div>
+
+        <!-- ВКЛАДКА 1: ИГРЫ -->
+        <div id="adminTabGames">
+            <div id="adminGamesListWrap">
+                <button id="openAddGameFormBtn" type="button" class="btn-primary" style="margin-bottom: 14px;">
+                    <span>➕</span>
+                    <span>Добавить игру / приложение</span>
+                </button>
+                <div id="adminGamesList"></div>
+            </div>
+
+            <!-- Форма создания / редактирования игры -->
+            <form id="gameEditForm" class="hidden">
+                <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px;">
+                    <h3 id="gameFormTitle" style="margin: 0; font-size: 15px; font-weight: 800;">Новая игра</h3>
+                    <button id="cancelGameFormBtn" type="button" class="btn-secondary" style="width: auto; padding: 6px 12px; font-size: 12px;">Отмена</button>
+                </div>
+
+                <input type="hidden" id="editGameId">
+
+                <div class="form-group">
+                    <label class="form-label">Название *</label>
+                    <input id="fTitle" type="text" class="form-input" required maxlength="50" placeholder="Например: Drift King APK">
+                </div>
+
+                <div class="form-grid-2">
+                    <div class="form-group">
+                        <label class="form-label">Категория</label>
+                        <select id="fCategory" class="form-select">
+                            <option value="sports">⚽ Спортивные</option>
+                            <option value="logic">🧩 Логические</option>
+                            <option value="racing">🏎️ Гонки</option>
+                            <option value="shooting">🎯 Стрельба</option>
+                            <option value="apps">📱 Приложения</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Платформа</label>
+                        <select id="fPlatform" class="form-select">
+                            <option value="Android APK">Android APK</option>
+                            <option value="Telegram / Web">Telegram / Web</option>
+                            <option value="iOS / Web">iOS / Web</option>
+                            <option value="PC / ZIP">PC / ZIP</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-grid-2">
+                    <div class="form-group">
+                        <label class="form-label">Версия</label>
+                        <input id="fVersion" type="text" class="form-input" placeholder="v1.0" value="v1.0">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Размер файла</label>
+                        <input id="fSize" type="text" class="form-input" placeholder="18 МБ или Web" value="15 МБ">
+                    </div>
+                </div>
+
+                <div class="form-grid-2">
+                    <div class="form-group">
+                        <label class="form-label">Эмодзи иконки</label>
+                        <input id="fEmoji" type="text" class="form-input" maxlength="4" value="🎮">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">URL картинки (опц.)</label>
+                        <input id="fIconUrl" type="url" class="form-input" placeholder="https://...">
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Цвет градиента иконки</label>
+                    <div id="fGradientPicker" class="gradient-picker"></div>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Теги</label>
+                    <div id="fTagsPicker" style="display: flex; flex-wrap: wrap; gap: 6px;"></div>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Ссылка на скачивание (APK / ZIP / Диск)</label>
+                    <input id="fDownloadUrl" type="text" class="form-input" placeholder="https://github.com/.../game.apk">
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Ссылка на запуск (Web / t.me бот)</label>
+                    <input id="fPlayUrl" type="text" class="form-input" placeholder="https://t.me/my_game_bot">
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Описание *</label>
+                    <textarea id="fDesc" class="form-textarea" required placeholder="Расскажите об игре или приложении..."></textarea>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Что нового</label>
+                    <textarea id="fWhatsNew" class="form-textarea" style="min-height: 56px;" placeholder="Исправлены ошибки, добавлены уровни..."></textarea>
+                </div>
+
+                <div class="form-group">
+                    <label class="checkbox-row">
+                        <input id="fFeatured" type="checkbox" style="width: 18px; height: 18px;">
+                        <span>⭐ Показать в главном баннере («Выбор автора»)</span>
+                    </label>
+                </div>
+
+                <button type="submit" class="btn-primary">Сохранить игру</button>
+            </form>
+        </div>
+
+        <!-- ВКЛАДКА 2: НАСТРОЙКИ МАРКЕТА -->
+        <form id="adminTabMarket" class="hidden">
+            <div class="form-group">
+                <label class="form-label">Название маркета</label>
+                <input id="mTitle" type="text" class="form-input" required maxlength="32">
+            </div>
+            <div class="form-group">
+                <label class="form-label">Короткое описание</label>
+                <input id="mSubtitle" type="text" class="form-input" required maxlength="70">
+            </div>
+            <div class="form-grid-2">
+                <div class="form-group">
+                    <label class="form-label">Логотип (эмодзи)</label>
+                    <input id="mLogo" type="text" class="form-input" maxlength="4">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Контакт Telegram</label>
+                    <input id="mTelegram" type="text" class="form-input" placeholder="@username">
+                </div>
+            </div>
+            <div class="form-group">
+                <label class="form-label">Новый PIN-код (оставьте пустым, чтобы не менять)</label>
+                <input id="mPin" type="password" inputmode="numeric" maxlength="8" class="form-input" placeholder="Текущий PIN сохранён">
+            </div>
+            <button type="submit" class="btn-primary">Сохранить настройки</button>
+        </form>
+
+        <!-- ВКЛАДКА 3: ПУБЛИКАЦИЯ ДЛЯ ДРУГИХ ЛЮДЕЙ -->
+        <div id="adminTabPublish" class="hidden">
+            <div class="publish-note">
+                <strong>Как опубликовать игры для всех пользователей?</strong><br>
+                Локальные изменения сохраняются только на вашем устройстве. Чтобы другие люди видели ваш каталог и могли скачивать игры:<br><br>
+                1. Нажмите <strong>«Скачать catalog.json»</strong>.<br>
+                2. Загрузите файл <code>catalog.json</code> в ту же папку на хостинге (например, GitHub Pages), где лежит <code>index.html</code>.<br>
+                3. Маркет автоматически подгрузит <code>catalog.json</code> при открытии у каждого посетителя!
+            </div>
+
+            <button id="downloadJsonBtn" type="button" class="btn-primary" style="margin-bottom: 10px;">
+                <span>📥</span>
+                <span>Скачать catalog.json</span>
+            </button>
+
+            <button id="copyCodeBtn" type="button" class="btn-secondary" style="margin-bottom: 10px;">
+                <span>📋</span>
+                <span>Скопировать код для index.html</span>
+            </button>
+
+            <button id="resetLocalBtn" type="button" class="btn-secondary btn-danger">
+                <span>♻️</span>
+                <span>Сбросить локальные изменения</span>
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- TOAST-УВЕДОМЛЕНИЕ -->
+<div id="toast" class="toast">
+    <span id="toastIcon">🚀</span>
+    <span id="toastText">Готово</span>
+</div>
+
+<script>
+    // =========================================================================
+    // 1. ВСТРОЕННЫЕ ДАННЫЕ ПО УМОЛЧАНИЮ (DEFAULT_DATA)
+    //    При желании вы можете заменить этот объект кодом из вкладки «Публикация»
+    // =========================================================================
+    const DEFAULT_DATA = {
+        market: {
+            title: 'MY GAME STORE',
+            subtitle: 'Личный каталог проверенных игр и приложений',
+            logo: '🎮',
+            telegram: '@my_game_store',
+            pin: '1234'
+        },
+        games: [
+            {
+                id: 'neon-drift-pro',
+                title: 'Neon Drift Pro',
+                category: 'racing',
+                tags: ['Хит', 'APK', 'Офлайн', 'Бесплатно'],
+                platform: 'Android APK',
+                version: 'v2.4',
+                size: '34 МБ',
+                rating: 4.9,
+                downloads: 1842,
+                emoji: '🏎️',
+                iconUrl: '',
+                gradient: 'linear-gradient(135deg, #6366f1, #ec4899)',
+                downloadUrl: '',
+                playUrl: '',
+                description: 'Аркадные ночные гонки с физикой заноса, 12 трассами и тюнингом автомобилей. Работает полностью без интернета.',
+                whatsNew: '• Добавлена новая трасса «Токио-2099»\n• Оптимизирован FPS на бюджетных Android\n• Улучшено управление свайпами',
+                featured: true
+            },
+            {
+                id: 'penalty-cup-tg',
+                title: 'Penalty Cup TG',
+                category: 'sports',
+                tags: ['Хит', 'Web / TG', 'Бесплатно'],
+                platform: 'Telegram / Web',
+                version: 'v1.8',
+                size: 'Web',
+                rating: 4.8,
+                downloads: 2410,
+                emoji: '⚽',
+                iconUrl: '',
+                gradient: 'linear-gradient(135deg, #10b981, #0ea5e9)',
+                downloadUrl: '',
+                playUrl: 'https://t.me/telegram',
+                description: 'Быстрые серии пенальти прямо в Telegram. Закручивайте мяч, обыгрывайте вратаря и бейте рекорды друзей.',
+                whatsNew: '• Новая таблица лидеров\n• Добавлены 5 форм сборных',
+                featured: false
+            },
+            {
+                id: 'sniper-strike-lite',
+                title: 'Sniper Strike Lite',
+                category: 'shooting',
+                tags: ['Новинка', 'APK', 'Офлайн', 'Бесплатно'],
+                platform: 'Android APK',
+                version: 'v1.2',
+                size: '48 МБ',
+                rating: 4.7,
+                downloads: 965,
+                emoji: '🎯',
+                iconUrl: '',
+                gradient: 'linear-gradient(135deg, #ef4444, #991b1b)',
+                downloadUrl: '',
+                playUrl: '',
+                description: 'Динамичный тир и снайперские миссии с учётом ветра и дистанции. Лёгкий APK без навязчивой рекламы.',
+                whatsNew: '• 10 новых миссий в пустыне\n• Добавлен тепловизор',
+                featured: false
+            },
+            {
+                id: 'sudoku-minimal',
+                title: 'Судоку Минимал',
+                category: 'logic',
+                tags: ['Офлайн', 'APK', 'Бесплатно'],
+                platform: 'Android APK',
+                version: 'v3.0',
+                size: '8 МБ',
+                rating: 4.9,
+                downloads: 1520,
+                emoji: '🧩',
+                iconUrl: '',
+                gradient: 'linear-gradient(135deg, #8b5cf6, #6366f1)',
+                downloadUrl: '',
+                playUrl: '',
+                description: 'Чистый минималистичный Судоку с 4 уровнями сложности, заметками карандашом и тёмной темой для глаз.',
+                whatsNew: '• Добавлен режим «Задача дня»\n• Снижен размер APK до 8 МБ',
+                featured: false
+            },
+            {
+                id: 'cyber-blaster-web',
+                title: 'Cyber Blaster',
+                category: 'shooting',
+                tags: ['Новинка', 'Web / TG', 'Бесплатно'],
+                platform: 'iOS / Web',
+                version: 'v1.5',
+                size: 'Web',
+                rating: 4.6,
+                downloads: 780,
+                emoji: '🚀',
+                iconUrl: '',
+                gradient: 'linear-gradient(135deg, #3b82f6, #9333ea)',
+                downloadUrl: '',
+                playUrl: '',
+                description: 'Космический скролл-шутер с волнами врагов, прокачкой лазеров и боссами. Запускается мгновенно на iOS и Android.',
+                whatsNew: '• Новый босс «Галактический дредноут»',
+                featured: false
+            },
+            {
+                id: 'hoop-master',
+                title: 'Hoop Master 3D',
+                category: 'sports',
+                tags: ['APK', 'Офлайн', 'Бесплатно'],
+                platform: 'Android APK',
+                version: 'v2.0',
+                size: '22 МБ',
+                rating: 4.7,
+                downloads: 1130,
+                emoji: '🏀',
+                iconUrl: '',
+                gradient: 'linear-gradient(135deg, #f59e0b, #dc2626)',
+                downloadUrl: '',
+                playUrl: '',
+                description: 'Уличный баскетбол на точность. Собирайте серии комбо и открывайте новые мячи и площадки.',
+                whatsNew: '• Улучшена физика отскока от щита',
+                featured: false
+            },
+            {
+                id: 'word-craft-ru',
+                title: 'СловоКрафт',
+                category: 'logic',
+                tags: ['Хит', 'Web / TG', 'Офлайн', 'Бесплатно'],
+                platform: 'Telegram / Web',
+                version: 'v1.9',
+                size: 'Web',
+                rating: 4.8,
+                downloads: 1990,
+                emoji: '🔤',
+                iconUrl: '',
+                gradient: 'linear-gradient(135deg, #14b8a6, #0ea5e9)',
+                downloadUrl: '',
+                playUrl: '',
+                description: 'Угадай загаданное русское слово из 5 букв за 6 попыток. Словарь более 10 000 слов и статистика серий.',
+                whatsNew: '• Добавлен режим игры на время',
+                featured: false
+            },
+            {
+                id: 'rally-pocket-pc',
+                title: 'Rally Pocket',
+                category: 'racing',
+                tags: ['Новинка', 'Офлайн', 'Бесплатно'],
+                platform: 'PC / ZIP',
+                version: 'v1.1',
+                size: '62 МБ',
+                rating: 4.6,
+                downloads: 540,
+                emoji: '🏁',
+                iconUrl: '',
+                gradient: 'linear-gradient(135deg, #eab308, #f97316)',
+                downloadUrl: '',
+                playUrl: '',
+                description: 'Портативное ретро-ралли для ПК в одном ZIP-архиве — распакуй и играй без установки.',
+                whatsNew: '• Поддержка геймпадов Xbox / PlayStation',
+                featured: false
+            },
+            {
+                id: 'focus-timer-app',
+                title: 'Focus Flow',
+                category: 'apps',
+                tags: ['APK', 'Офлайн', 'Бесплатно'],
+                platform: 'Android APK',
+                version: 'v2.2',
+                size: '6 МБ',
+                rating: 4.9,
+                downloads: 1310,
+                emoji: '⏱️',
+                iconUrl: '',
+                gradient: 'linear-gradient(135deg, #0ea5e9, #2563eb)',
+                downloadUrl: '',
+                playUrl: '',
+                description: 'Лёгкий таймер Помодоро и трекер задач без подписок, регистрации и сбора данных.',
+                whatsNew: '• Добавлены звуки дождя и кофейни',
+                featured: false
+            }
+        ]
+    };
+
+    // =========================================================================
+    // 2. КОНСТАНТЫ КАТЕГОРИЙ, ТЕГОВ И ГРАДИЕНТОВ
+    // =========================================================================
+    const CATEGORIES = [
+        { id: 'all', label: 'Все', emoji: '' },
+        { id: 'sports', label: 'Спортивные', emoji: '⚽' },
+        { id: 'logic', label: 'Логические', emoji: '🧩' },
+        { id: 'racing', label: 'Гонки', emoji: '🏎️' },
+        { id: 'shooting', label: 'Стрельба', emoji: '🎯' },
+        { id: 'apps', label: 'Приложения', emoji: '📱' }
+    ];
+
+    const TAG_FILTERS = ['Все', 'Хит', 'Новинка', 'APK', 'Web / TG', 'Офлайн', 'Бесплатно'];
+
+    const GRADIENTS = [
+        'linear-gradient(135deg, #6366f1, #ec4899)',
+        'linear-gradient(135deg, #10b981, #0ea5e9)',
+        'linear-gradient(135deg, #ef4444, #991b1b)',
+        'linear-gradient(135deg, #f59e0b, #dc2626)',
+        'linear-gradient(135deg, #8b5cf6, #6366f1)',
+        'linear-gradient(135deg, #0ea5e9, #2563eb)',
+        'linear-gradient(135deg, #14b8a6, #0ea5e9)',
+        'linear-gradient(135deg, #334155, #0f172a)'
+    ];
+
+    const STORAGE_KEYS = {
+        OVERRIDE: 'my_tg_store_override_v1',
+        FAVORITES: 'my_tg_store_favs_v1',
+        DOWNLOADS: 'my_tg_store_downloads_v1',
+        THEME: 'my_tg_store_theme_v1'
+    };
+
+    // =========================================================================
+    // 3. СОСТОЯНИЕ ПРИЛОЖЕНИЯ
+    // =========================================================================
+    const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
+
+    const state = {
+        data: deepClone(DEFAULT_DATA),
+        activeTab: 'home',
+        activeCategory: 'all',
+        activeTag: 'Все',
+        searchQuery: '',
+        favorites: readJSON(STORAGE_KEYS.FAVORITES, []),
+        myDownloads: readJSON(STORAGE_KEYS.DOWNLOADS, []),
+        selectedGameId: null,
+        theme: 'light',
+        isTelegram: false,
+        adminUnlocked: false,
+        adminTab: 'games',
+        formGradient: GRADIENTS[0],
+        formTags: ['Новинка', 'Бесплатно'],
+        resetConfirmStep: false
+    };
+
+    function deepClone(obj) {
+        return JSON.parse(JSON.stringify(obj));
+    }
+
+    function readJSON(key, fallback) {
+        try {
+            const raw = localStorage.getItem(key);
+            return raw ? JSON.parse(raw) : fallback;
+        } catch (_) {
+            return fallback;
+        }
+    }
+
+    function writeJSON(key, val) {
+        try {
+            localStorage.setItem(key, JSON.stringify(val));
+        } catch (_) {}
+    }
+
+    function escapeHtml(str) {
+        return String(str || '')
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;');
+    }
+
+    // =========================================================================
+    // 4. ЗАГРУЗКА ДАННЫХ (catalog.json -> localStorage -> DEFAULT_DATA)
+    // =========================================================================
+    async function loadStoreData() {
+        // 1) Пробуем подгрузить внешний catalog.json (для всех пользователей на хостинге)
+        try {
+            const res = await fetch('./catalog.json?v=' + Date.now(), { cache: 'no-store' });
+            if (res.ok) {
+                const remote = await res.json();
+                if (remote && remote.market && Array.isArray(remote.games)) {
+                    state.data = remote;
+                }
+            }
+        } catch (_) {
+            // Тихий фолбэк на DEFAULT_DATA
+        }
+
+        // 2) Если владелец вносил локальные правки на этом устройстве — применяем их поверх
+        const localOverride = readJSON(STORAGE_KEYS.OVERRIDE, null);
+        if (localOverride && localOverride.market && Array.isArray(localOverride.games)) {
+            state.data = localOverride;
+        }
+    }
+
+    function persistOwnerData() {
+        writeJSON(STORAGE_KEYS.OVERRIDE, state.data);
+    }
+
+    // =========================================================================
+    // 5. TELEGRAM SDK, ТЕМА И УТИЛИТЫ ССЫЛОК
+    // =========================================================================
+    function initTelegram() {
+        try {
+            if (tg && tg.initData && tg.initData.length > 0) {
+                state.isTelegram = true;
+                tg.ready();
+                tg.expand();
+                applyTheme(tg.colorScheme || 'light', false);
+                tg.onEvent('themeChanged', () => applyTheme(tg.colorScheme || 'light', false));
+            } else {
+                const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+                const saved = localStorage.getItem(STORAGE_KEYS.THEME);
+                applyTheme(saved || (prefersDark ? 'dark' : 'light'), false);
+            }
+        } catch (_) {
+            applyTheme('light', false);
+        }
+        renderProfileUser();
+    }
+
+    function applyTheme(theme, persist = true) {
+        state.theme = theme;
+        document.documentElement.setAttribute('data-theme', theme);
+        const isDark = theme === 'dark';
+
+        document.getElementById('themeToggleBtn').textContent = isDark ? '☀️' : '🌙';
+        document.getElementById('profileThemeIcon').textContent = isDark ? '☀️' : '🌙';
+        document.getElementById('profileThemeLabel').textContent = isDark ? 'Тёмная' : 'Светлая';
+
+        if (persist) {
+            try { localStorage.setItem(STORAGE_KEYS.THEME, theme); } catch (_) {}
+        }
+    }
+
+    function haptic(type = 'light') {
+        try {
+            if (tg && tg.HapticFeedback) {
+                tg.HapticFeedback.impactOccurred(type);
+            }
+        } catch (_) {}
+    }
+
+    function normalizeUrl(raw) {
+        const s = String(raw || '').trim();
+        if (!s) return '';
+        if (s.startsWith('@')) return 'https://t.me/' + s.slice(1);
+        if (!/^https?:\/\//i.test(s)) return 'https://' + s;
+        return s;
+    }
+
+    function openExternalUrl(rawUrl) {
+        const url = normalizeUrl(rawUrl);
+        if (!url) return;
+        const isTg = /^https?:\/\/(t\.me|telegram\.me)\//i.test(url);
+
+        try {
+            if (state.isTelegram && tg) {
+                if (isTg && tg.openTelegramLink) {
+                    tg.openTelegramLink(url);
+                    return;
+                }
+                if (tg.openLink) {
+                    tg.openLink(url);
+                    return;
+                }
+            }
+        } catch (_) {}
+
+        window.open(url, '_blank', 'noopener,noreferrer');
+    }
+
+    function copyText(text) {
+        try {
+            const ta = document.createElement('textarea');
+            ta.value = text;
+            ta.style.position = 'fixed';
+            ta.style.opacity = '0';
+            document.body.appendChild(ta);
+            ta.focus();
+            ta.select();
+            document.execCommand('copy');
+            document.body.removeChild(ta);
+            return true;
+        } catch (_) {
+            return false;
+        }
+    }
+
+    let toastTimer = null;
+    function showToast(text, icon = '🚀') {
+        const el = document.getElementById('toast');
+        document.getElementById('toastIcon').textContent = icon;
+        document.getElementById('toastText').textContent = text;
+        el.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => el.classList.remove('show'), 2800);
+    }
+
+    // =========================================================================
+    // 6. РЕНДЕРИНГ ШАПКИ, ФИЛЬТРОВ, БАННЕРА И КАТАЛОГА
+    // =========================================================================
+    function renderBrand() {
+        const m = state.data.market;
+        document.title = m.title || 'MY GAME STORE';
+        document.getElementById('brandTitle').textContent = m.title || 'MY GAME STORE';
+        document.getElementById('brandSubtitle').textContent = m.subtitle || '';
+        document.getElementById('brandLogo').textContent = m.logo || '🎮';
+    }
+
+    function renderIconHtml(game) {
+        if (game.iconUrl) {
+            return `<img src="${escapeHtml(game.iconUrl)}" alt="${escapeHtml(game.title)}" onerror="this.remove()">`;
+        }
+        return escapeHtml(game.emoji || '🎮');
+    }
+
+    function getCategoryLabel(catId) {
+        const c = CATEGORIES.find(x => x.id === catId);
+        return c ? `${c.emoji} ${c.label}`.trim() : '';
+    }
+
+    function formatDownloads(num) {
+        const n = Number(num) || 0;
+        if (n >= 1000) return (n / 1000).toFixed(1).replace('.0', '') + 'К';
+        return String(n);
+    }
+
+    function renderFilters() {
+        document.getElementById('categoriesRow').innerHTML = CATEGORIES.map(c => `
+            <button type="button" data-cat="${c.id}" class="cat-pill ${state.activeCategory === c.id ? 'active' : ''}">
+                ${c.emoji ? `<span>${c.emoji}</span>` : ''}
+                <span>${c.label}</span>
+            </button>
+        `).join('');
+
+        document.getElementById('tagsRow').innerHTML = TAG_FILTERS.map(t => `
+            <button type="button" data-tag="${t}" class="tag-pill ${state.activeTag === t ? 'active' : ''}">
+                ${t === 'Все' ? 'Все теги' : '#' + t}
+            </button>
+        `).join('');
+    }
+
+    function renderFeatured() {
+        const wrap = document.getElementById('featuredSection');
+        const isCleanHome = state.activeTab === 'home' &&
+            state.activeCategory === 'all' &&
+            state.activeTag === 'Все' &&
+            !state.searchQuery.trim();
+
+        if (!isCleanHome || state.data.games.length === 0) {
+            wrap.innerHTML = '';
+            return;
+        }
+
+        const game = state.data.games.find(g => g.featured) || state.data.games[0];
+        const isWeb = !game.downloadUrl && Boolean(game.playUrl || (game.platform || '').includes('Web'));
+
+        wrap.innerHTML = `
+            <div class="featured-banner" data-open-game="${game.id}" style="background: ${game.gradient || GRADIENTS[0]};">
+                <div class="featured-inner">
+                    <div style="flex: 1; min-width: 0;">
+                        <span class="featured-badge">★ Выбор автора</span>
+                        <h2 class="featured-title">${escapeHtml(game.title)}</h2>
+                        <p class="featured-desc">${escapeHtml(game.description)}</p>
+                        <div class="featured-footer">
+                            <button type="button" class="featured-cta" data-quick-action="${game.id}">
+                                ${isWeb ? 'Играть' : 'Скачать'}
+                            </button>
+                            <span class="featured-meta">${Number(game.rating || 5).toFixed(1)} ★ · ${escapeHtml(game.size || 'Web')}</span>
+                        </div>
+                    </div>
+                    <div class="featured-icon">${renderIconHtml(game)}</div>
+                </div>
+                <div class="featured-glow"></div>
+            </div>
+        `;
+    }
+
+    function getFilteredGames() {
+        let list = [...state.data.games];
+
+        if (state.activeTab === 'favorites') {
+            list = list.filter(g => state.favorites.includes(g.id));
+        } else if (state.activeTab === 'top') {
+            list.sort((a, b) => (b.downloads || 0) - (a.downloads || 0) || (b.rating || 0) - (a.rating || 0));
+        }
+
+        if (state.activeTab !== 'favorites') {
+            if (state.activeCategory !== 'all') {
+                list = list.filter(g => g.category === state.activeCategory);
+            }
+            if (state.activeTag !== 'Все') {
+                list = list.filter(g => (g.tags || []).includes(state.activeTag));
+            }
+        }
+
+        const q = state.searchQuery.trim().toLowerCase();
+        if (q) {
+            list = list.filter(g =>
+                (g.title || '').toLowerCase().includes(q) ||
+                (g.description || '').toLowerCase().includes(q) ||
+                (g.platform || '').toLowerCase().includes(q) ||
+                (g.tags || []).some(t => t.toLowerCase().includes(q))
+            );
+        }
+
+        return list;
+    }
+
+    function renderCatalog() {
+        renderFeatured();
+
+        const filtersEl = document.getElementById('filtersSection');
+        filtersEl.classList.toggle('hidden', state.activeTab === 'favorites');
+
+        const titleEl = document.getElementById('sectionTitle');
+        const countEl = document.getElementById('sectionCount');
+        const listEl = document.getElementById('catalogList');
+        const emptyEl = document.getElementById('emptyState');
+        const resetBtn = document.getElementById('resetFiltersBtn');
+
+        if (state.activeTab === 'favorites') {
+            titleEl.textContent = 'Избранное';
+        } else if (state.activeTab === 'top') {
+            titleEl.textContent = 'Топ скачиваний';
+        } else if (state.activeCategory !== 'all') {
+            titleEl.textContent = getCategoryLabel(state.activeCategory);
+        } else if (state.activeTag !== 'Все') {
+            titleEl.textContent = `Тег #${state.activeTag}`;
+        } else {
+            titleEl.textContent = state.searchQuery.trim() ? 'Результаты поиска' : 'Все игры и приложения';
+        }
+
+        const games = getFilteredGames();
+        countEl.textContent = games.length ? `${games.length} шт.` : '';
+
+        if (games.length === 0) {
+            listEl.innerHTML = '';
+            emptyEl.classList.remove('hidden');
+            const hasFilters = state.activeCategory !== 'all' || state.activeTag !== 'Все' || Boolean(state.searchQuery.trim());
+            resetBtn.classList.toggle('hidden', !hasFilters || state.activeTab === 'favorites');
+
+            if (state.activeTab === 'favorites' && !state.searchQuery.trim()) {
+                document.getElementById('emptyTitle').textContent = 'Пока нет избранного';
+                document.getElementById('emptySub').textContent = 'Нажмите сердечко в карточке игры, чтобы сохранить её сюда';
+            } else {
+                document.getElementById('emptyTitle').textContent = 'Ничего не найдено';
+                document.getElementById('emptySub').textContent = 'Попробуйте изменить запрос или сбросить фильтры';
+            }
+            return;
+        }
+
+        emptyEl.classList.add('hidden');
+
+        listEl.innerHTML = games.map((g, idx) => {
+            const isFav = state.favorites.includes(g.id);
+            const isWeb = !g.downloadUrl && Boolean(g.playUrl || (g.platform || '').includes('Web'));
+            let medalHtml = '';
+            if (state.activeTab === 'top') {
+                const medal = idx === 0 ? '🥇' : idx === 1 ? '🥈' : idx === 2 ? '🥉' : `#${idx + 1}`;
+                medalHtml = `<div class="rank-medal">${medal}</div>`;
+            }
+
+            return `
+                <article class="game-card" data-open-game="${g.id}">
+                    ${medalHtml}
+                    <div class="game-icon" style="background: ${g.gradient || GRADIENTS[0]};">
+                        ${renderIconHtml(g)}
+                        ${isFav ? '<span class="fav-dot">❤️</span>' : ''}
+                    </div>
+                    <div class="game-info">
+                        <div class="game-title-row">
+                            <h3 class="game-title">${escapeHtml(g.title)}</h3>
+                        </div>
+                        <p class="game-desc">${escapeHtml(g.description)}</p>
+                        <div class="game-meta">
+                            <span class="meta-rating">${Number(g.rating || 5).toFixed(1)} ★</span>
+                            <span>·</span>
+                            <span>⬇️ ${formatDownloads(g.downloads)}</span>
+                            <span class="platform-badge">${escapeHtml(g.platform || 'APK')}</span>
+                        </div>
+                    </div>
+                    <button type="button" class="card-action-btn" data-quick-action="${g.id}">
+                        ${isWeb ? 'Играть' : 'Скачать'}
+                    </button>
+                </article>
+            `;
+        }).join('');
+    }
+
+    // =========================================================================
+    // 7. ПРОФИЛЬ И НАВИГАЦИЯ
+    // =========================================================================
+    function renderProfileUser() {
+        const user = tg && tg.initDataUnsafe ? tg.initDataUnsafe.user : null;
+        const avatar = document.getElementById('profileAvatar');
+        const name = document.getElementById('profileName');
+        const handle = document.getElementById('profileHandle');
+        const env = document.getElementById('profileEnv');
+
+        if (user) {
+            const fullName = [user.first_name, user.last_name].filter(Boolean).join(' ') || 'Пользователь';
+            name.textContent = fullName;
+            handle.textContent = user.username ? '@' + user.username : `ID: ${user.id}`;
+            env.textContent = 'Telegram Mini App';
+            if (user.photo_url) {
+                avatar.innerHTML = `<img src="${escapeHtml(user.photo_url)}" alt="Avatar" onerror="this.remove()">`;
+            } else {
+                avatar.textContent = fullName.slice(0, 2).toUpperCase();
+            }
+        } else {
+            name.textContent = 'Гость';
+            handle.textContent = '@guest';
+            env.textContent = 'Браузерный режим';
+            avatar.textContent = '👤';
+        }
+    }
+
+    function renderProfileData() {
+        document.getElementById('statDownloads').textContent = state.myDownloads.length;
+        document.getElementById('statFavorites').textContent = state.favorites.length;
+
+        const items = state.myDownloads
+            .map(id => state.data.games.find(g => g.id === id))
+            .filter(Boolean);
+
+        const listEl = document.getElementById('myDownloadsList');
+        const emptyEl = document.getElementById('myDownloadsEmpty');
+        document.getElementById('myDownloadsCount').textContent = items.length ? `${items.length} шт.` : '';
+
+        if (items.length === 0) {
+            listEl.innerHTML = '';
+            emptyEl.classList.remove('hidden');
+        } else {
+            emptyEl.classList.add('hidden');
+            listEl.innerHTML = items.map(g => `
+                <div class="game-card" data-open-game="${g.id}">
+                    <div class="game-icon" style="width: 44px; height: 44px; font-size: 22px; background: ${g.gradient || GRADIENTS[0]};">
+                        ${renderIconHtml(g)}
+                    </div>
+                    <div class="game-info">
+                        <h4 class="game-title">${escapeHtml(g.title)}</h4>
+                        <div class="game-meta">
+                            <span>${escapeHtml(g.platform)}</span>
+                            <span>·</span>
+                            <span>${escapeHtml(g.version || 'v1.0')}</span>
+                        </div>
+                    </div>
+                    <span class="settings-action">Открыть</span>
+                </div>
+            `).join('');
+        }
+    }
+
+    function renderViews() {
+        const isProfile = state.activeTab === 'profile';
+        document.getElementById('catalogView').classList.toggle('hidden', isProfile);
+        document.getElementById('profileView').classList.toggle('hidden', !isProfile);
+        document.getElementById('searchWrap').classList.toggle('hidden', isProfile);
+
+        document.querySelectorAll('.nav-btn').forEach(btn => {
+            btn.classList.toggle('active', btn.dataset.tab === state.activeTab);
+        });
+
+        const badge = document.getElementById('favBadge');
+        if (state.favorites.length > 0) {
+            badge.textContent = state.favorites.length;
+            badge.classList.remove('hidden');
+        } else {
+            badge.classList.add('hidden');
+        }
+
+        if (isProfile) {
+            renderProfileData();
+        } else {
+            renderCatalog();
+        }
+    }
+
+    // =========================================================================
+    // 8. ШТОРКА ИГРЫ, СКАЧИВАНИЕ И ПОДЕЛИТЬСЯ (?app=ID)
+    // =========================================================================
+    function openGameSheet(gameId) {
+        const game = state.data.games.find(g => g.id === gameId);
+        if (!game) return;
+
+        state.selectedGameId = gameId;
+        haptic('light');
+
+        const iconEl = document.getElementById('sheetIcon');
+        iconEl.style.background = game.gradient || GRADIENTS[0];
+        iconEl.innerHTML = renderIconHtml(game);
+
+        document.getElementById('sheetTitle').textContent = game.title;
+        document.getElementById('sheetCat').textContent = getCategoryLabel(game.category);
+        document.getElementById('sheetTags').innerHTML = (game.tags || []).map(t =>
+            `<span class="platform-badge">#${escapeHtml(t)}</span>`
+        ).join('');
+
+        document.getElementById('sheetRating').textContent = `${Number(game.rating || 5).toFixed(1)} ★`;
+        document.getElementById('sheetDownloads').textContent = formatDownloads(game.downloads);
+        document.getElementById('sheetSize').textContent = game.size || 'Web';
+        document.getElementById('sheetVersion').textContent = game.version || 'v1.0';
+        document.getElementById('sheetPlatform').textContent = game.platform || 'Android APK';
+        document.getElementById('sheetDesc').textContent = game.description || '';
+
+        const wnWrap = document.getElementById('sheetWhatsNewWrap');
+        if (game.whatsNew && game.whatsNew.trim()) {
+            wnWrap.classList.remove('hidden');
+            document.getElementById('sheetWhatsNew').textContent = game.whatsNew;
+        } else {
+            wnWrap.classList.add('hidden');
+        }
+
+        const isWeb = !game.downloadUrl && Boolean(game.playUrl || (game.platform || '').includes('Web'));
+        document.getElementById('sheetPrimaryIcon').textContent = isWeb ? '▶️' : '⬇️';
+        document.getElementById('sheetPrimaryText').textContent = isWeb
+            ? 'Играть / Открыть'
+            : `Скачать (${game.size || 'файл'})`;
+
+        updateSheetFavBtn();
+        openBackdrop('gameSheetBackdrop');
+    }
+
+    function updateSheetFavBtn() {
+        const isFav = state.favorites.includes(state.selectedGameId);
+        document.getElementById('sheetFavIcon').textContent = isFav ? '❤️' : '🤍';
+        document.getElementById('sheetFavText').textContent = isFav ? 'В избранном' : 'В избранное';
+    }
+
+    function triggerDownloadOrPlay(game) {
+        haptic('medium');
+        const targetUrl = (game.downloadUrl || '').trim() || (game.playUrl || '').trim();
+
+        if (!targetUrl) {
+            showToast('Владелец ещё не прикрепил файл для этой демо-игры', 'ℹ️');
+            return;
+        }
+
+        // Увеличиваем счётчик и сохраняем в «Мои загрузки»
+        game.downloads = (Number(game.downloads) || 0) + 1;
+        state.myDownloads = [game.id, ...state.myDownloads.filter(id => id !== game.id)].slice(0, 20);
+        writeJSON(STORAGE_KEYS.DOWNLOADS, state.myDownloads);
+
+        if (state.selectedGameId === game.id) {
+            document.getElementById('sheetDownloads').textContent = formatDownloads(game.downloads);
+        }
+        renderViews();
+
+        const isFile = Boolean((game.downloadUrl || '').trim());
+        showToast(isFile ? `Загрузка «${game.title}» началась` : `Открываем «${game.title}»`, isFile ? '⬇️' : '🚀');
+        openExternalUrl(targetUrl);
+    }
+
+    function shareGame(game) {
+        haptic('light');
+        const baseUrl = window.location.href.split('?')[0];
+        const deepLink = `${baseUrl}?app=${encodeURIComponent(game.id)}`;
+        const shareText = `${game.title} — скачай в ${state.data.market.title}!`;
+
+        if (state.isTelegram && tg && tg.openTelegramLink) {
+            const tgShare = `https://t.me/share/url?url=${encodeURIComponent(deepLink)}&text=${encodeURIComponent(shareText)}`;
+            tg.openTelegramLink(tgShare);
+        } else {
+            copyText(deepLink);
+            showToast('Ссылка на игру скопирована', '🔗');
+        }
+    }
+
+    function openBackdrop(id) {
+        document.getElementById(id).classList.add('open');
+        document.body.style.overflow = 'hidden';
+    }
+
+    function closeBackdrop(id) {
+        document.getElementById(id).classList.remove('open');
+        document.body.style.overflow = '';
+    }
+
+    // =========================================================================
+    // 9. ПАНЕЛЬ ВЛАДЕЛЬЦА (АДМИНКА + ПУБЛИКАЦИЯ)
+    // =========================================================================
+    function openAdminFlow() {
+        haptic('light');
+        if (state.adminUnlocked) {
+            openAdminPanel();
+        } else {
+            document.getElementById('pinInput').value = '';
+            openBackdrop('pinSheetBackdrop');
+            setTimeout(() => document.getElementById('pinInput').focus(), 200);
+        }
+    }
+
+    function openAdminPanel() {
+        renderAdminGamesList();
+        fillMarketForm();
+        switchAdminTab(state.adminTab);
+        openBackdrop('adminSheetBackdrop');
+    }
+
+    function switchAdminTab(tab) {
+        state.adminTab = tab;
+        document.querySelectorAll('.admin-tab-btn').forEach(btn => {
+            btn.classList.toggle('active', btn.dataset.adminTab === tab);
+        });
+        document.getElementById('adminTabGames').classList.toggle('hidden', tab !== 'games');
+        document.getElementById('adminTabMarket').classList.toggle('hidden', tab !== 'market');
+        document.getElementById('adminTabPublish').classList.toggle('hidden', tab !== 'publish');
+    }
+
+    function renderAdminGamesList() {
+        const listEl = document.getElementById('adminGamesList');
+        if (state.data.games.length === 0) {
+            listEl.innerHTML = '<div class="publish-note" style="text-align:center;">Каталог пуст. Добавьте первую игру!</div>';
+            return;
+        }
+
+        listEl.innerHTML = state.data.games.map(g => `
+            <div class="admin-game-item">
+                <div class="game-icon" style="width: 42px; height: 42px; font-size: 20px; border-radius: 11px; background: ${g.gradient || GRADIENTS[0]};">
+                    ${renderIconHtml(g)}
+                </div>
+                <div style="flex: 1; min-width: 0;">
+                    <div style="font-size: 13.5px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
+                        ${g.featured ? '⭐ ' : ''}${escapeHtml(g.title)}
+                    </div>
+                    <div style="font-size: 11px; color: var(--hint-color);">
+                        ${escapeHtml(g.platform)} · ${escapeHtml(g.version)}
+                    </div>
+                </div>
+                <button type="button" data-admin-edit="${g.id}" class="icon-btn" style="width: 32px; height: 32px; font-size: 13px;" title="Редактировать">✏️</button>
+                <button type="button" data-admin-del="${g.id}" class="icon-btn" style="width: 32px; height: 32px; font-size: 13px; color: var(--danger);" title="Удалить">🗑️</button>
+            </div>
+        `).join('');
+    }
+
+    function renderAdminFormPickers() {
+        document.getElementById('fGradientPicker').innerHTML = GRADIENTS.map(grad => `
+            <button type="button" data-pick-grad="${grad}" class="grad-swatch ${state.formGradient === grad ? 'active' : ''}" style="background: ${grad};"></button>
+        `).join('');
+
+        const selectable = TAG_FILTERS.filter(t => t !== 'Все');
+        document.getElementById('fTagsPicker').innerHTML = selectable.map(t => `
+            <button type="button" data-pick-tag="${t}" class="tag-pill ${state.formTags.includes(t) ? 'active' : ''}">#${t}</button>
+        `).join('');
+    }
+
+    function openGameForm(game = null) {
+        document.getElementById('adminGamesListWrap').classList.add('hidden');
+        document.getElementById('gameEditForm').classList.remove('hidden');
+
+        if (game) {
+            document.getElementById('gameFormTitle').textContent = 'Редактировать игру';
+            document.getElementById('editGameId').value = game.id;
+            document.getElementById('fTitle').value = game.title || '';
+            document.getElementById('fCategory').value = game.category || 'apps';
+            document.getElementById('fPlatform').value = game.platform || 'Android APK';
+            document.getElementById('fVersion').value = game.version || 'v1.0';
+            document.getElementById('fSize').value = game.size || '';
+            document.getElementById('fEmoji').value = game.emoji || '🎮';
+            document.getElementById('fIconUrl').value = game.iconUrl || '';
+            document.getElementById('fDownloadUrl').value = game.downloadUrl || '';
+            document.getElementById('fPlayUrl').value = game.playUrl || '';
+            document.getElementById('fDesc').value = game.description || '';
+            document.getElementById('fWhatsNew').value = game.whatsNew || '';
+            document.getElementById('fFeatured').checked = Boolean(game.featured);
+            state.formGradient = game.gradient || GRADIENTS[0];
+            state.formTags = Array.isArray(game.tags) ? [...game.tags] : [];
+        } else {
+            document.getElementById('gameFormTitle').textContent = 'Новая игра';
+            document.getElementById('gameEditForm').reset();
+            document.getElementById('editGameId').value = '';
+            document.getElementById('fVersion').value = 'v1.0';
+            document.getElementById('fSize').value = '15 МБ';
+            document.getElementById('fEmoji').value = '🎮';
+            state.formGradient = GRADIENTS[0];
+            state.formTags = ['Новинка', 'Бесплатно'];
+        }
+        renderAdminFormPickers();
+    }
+
+    function closeGameForm() {
+        document.getElementById('gameEditForm').classList.add('hidden');
+        document.getElementById('adminGamesListWrap').classList.remove('hidden');
+    }
+
+    function fillMarketForm() {
+        const m = state.data.market;
+        document.getElementById('mTitle').value = m.title || '';
+        document.getElementById('mSubtitle').value = m.subtitle || '';
+        document.getElementById('mLogo').value = m.logo || '🎮';
+        document.getElementById('mTelegram').value = m.telegram || '';
+        document.getElementById('mPin').value = '';
+    }
+
+    function downloadCatalogJson() {
+        const jsonStr = JSON.stringify(state.data, null, 2);
+        const blob = new Blob([jsonStr], { type: 'application/json;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'catalog.json';
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        showToast('Файл catalog.json скачан!', '📥');
+    }
+
+    // =========================================================================
+    // 10. ОБРАБОТЧИКИ СОБЫТИЙ
+    // =========================================================================
+    function bindEvents() {
+        // Тема
+        const toggleTheme = () => {
+            haptic('light');
+            applyTheme(state.theme === 'dark' ? 'light' : 'dark', true);
+        };
+        document.getElementById('themeToggleBtn').addEventListener('click', toggleTheme);
+        document.getElementById('profileThemeBtn').addEventListener('click', toggleTheme);
+
+        // Кнопка «Автор»
+        document.getElementById('contactAuthorBtn').addEventListener('click', () => {
+            haptic('light');
+            const contact = (state.data.market.telegram || '').trim();
+            if (!contact) {
+                showToast('Контакт автора не указан', 'ℹ️');
+                return;
+            }
+            openExternalUrl(contact);
+        });
+
+        // Поиск
+        const searchInput = document.getElementById('searchInput');
+        const clearBtn = document.getElementById('searchClearBtn');
+        searchInput.addEventListener('input', (e) => {
+            state.searchQuery = e.target.value;
+            clearBtn.classList.toggle('hidden', !state.searchQuery);
+            renderCatalog();
+        });
+        clearBtn.addEventListener('click', () => {
+            searchInput.value = '';
+            state.searchQuery = '';
+            clearBtn.classList.add('hidden');
+            renderCatalog();
+            searchInput.focus();
+        });
+
+        document.getElementById('resetFiltersBtn').addEventListener('click', () => {
+            state.activeCategory = 'all';
+            state.activeTag = 'Все';
+            state.searchQuery = '';
+            searchInput.value = '';
+            clearBtn.classList.add('hidden');
+            renderFilters();
+            renderCatalog();
+        });
+
+        // Категории и теги
+        document.getElementById('categoriesRow').addEventListener('click', (e) => {
+            const btn = e.target.closest('[data-cat]');
+            if (!btn) return;
+            haptic('light');
+            state.activeCategory = btn.dataset.cat;
+            renderFilters();
+            renderCatalog();
+        });
+
+        document.getElementById('tagsRow').addEventListener('click', (e) => {
+            const btn = e.target.closest('[data-tag]');
+            if (!btn) return;
+            haptic('light');
+            state.activeTag = btn.dataset.tag;
+            renderFilters();
+            renderCatalog();
+        });
+
+        // Клики по карточкам, баннеру и загрузкам
+        document.addEventListener('click', (e) => {
+            const quickBtn = e.target.closest('[data-quick-action]');
+            if (quickBtn) {
+                e.stopPropagation();
+                const game = state.data.games.find(g => g.id === quickBtn.dataset.quickAction);
+                if (game) triggerDownloadOrPlay(game);
+                return;
+            }
+            const openCard = e.target.closest('[data-open-game]');
+            if (openCard) {
+                openGameSheet(openCard.dataset.openGame);
+            }
+        });
+
+        // Нижняя навигация
+        document.querySelectorAll('.nav-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                haptic('light');
+                state.activeTab = btn.dataset.tab;
+                renderViews();
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            });
+        });
+
+        // Шторка игры
+        document.getElementById('closeGameSheetBtn').addEventListener('click', () => closeBackdrop('gameSheetBackdrop'));
+        document.getElementById('gameSheetBackdrop').addEventListener('click', (e) => {
+            if (e.target.id === 'gameSheetBackdrop') closeBackdrop('gameSheetBackdrop');
+        });
+
+        document.getElementById('sheetPrimaryActionBtn').addEventListener('click', () => {
+            const game = state.data.games.find(g => g.id === state.selectedGameId);
+            if (game) triggerDownloadOrPlay(game);
+        });
+
+        document.getElementById('sheetFavBtn').addEventListener('click', () => {
+            if (!state.selectedGameId) return;
+            haptic('light');
+            const idx = state.favorites.indexOf(state.selectedGameId);
+            if (idx === -1) {
+                state.favorites.push(state.selectedGameId);
+                showToast('Добавлено в избранное', '❤️');
+            } else {
+                state.favorites.splice(idx, 1);
+                showToast('Удалено из избранного', '🤍');
+            }
+            writeJSON(STORAGE_KEYS.FAVORITES, state.favorites);
+            updateSheetFavBtn();
+            renderViews();
+        });
+
+        document.getElementById('sheetShareBtn').addEventListener('click', () => {
+            const game = state.data.games.find(g => g.id === state.selectedGameId);
+            if (game) shareGame(game);
+        });
+
+        // Вход в панель владельца (PIN)
+        document.getElementById('openAdminBtn').addEventListener('click', openAdminFlow);
+        document.getElementById('closePinSheetBtn').addEventListener('click', () => closeBackdrop('pinSheetBackdrop'));
+        document.getElementById('pinSheetBackdrop').addEventListener('click', (e) => {
+            if (e.target.id === 'pinSheetBackdrop') closeBackdrop('pinSheetBackdrop');
+        });
+
+        document.getElementById('pinForm').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const entered = document.getElementById('pinInput').value.trim();
+            const expected = String(state.data.market.pin || '1234');
+            if (entered === expected) {
+                state.adminUnlocked = true;
+                closeBackdrop('pinSheetBackdrop');
+                haptic('medium');
+                openAdminPanel();
+            } else {
+                haptic('heavy');
+                showToast('Неверный PIN-код', '❌');
+                document.getElementById('pinInput').value = '';
+            }
+        });
+
+        // Панель владельца
+        document.getElementById('closeAdminSheetBtn').addEventListener('click', () => closeBackdrop('adminSheetBackdrop'));
+        document.getElementById('adminSheetBackdrop').addEventListener('click', (e) => {
+            if (e.target.id === 'adminSheetBackdrop') closeBackdrop('adminSheetBackdrop');
+        });
+
+        document.querySelectorAll('.admin-tab-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                haptic('light');
+                switchAdminTab(btn.dataset.adminTab);
+            });
+        });
+
+        document.getElementById('openAddGameFormBtn').addEventListener('click', () => openGameForm(null));
+        document.getElementById('cancelGameFormBtn').addEventListener('click', closeGameForm);
+
+        document.getElementById('adminGamesList').addEventListener('click', (e) => {
+            const editBtn = e.target.closest('[data-admin-edit]');
+            if (editBtn) {
+                const game = state.data.games.find(g => g.id === editBtn.dataset.adminEdit);
+                if (game) openGameForm(game);
+                return;
+            }
+            const delBtn = e.target.closest('[data-admin-del]');
+            if (delBtn) {
+                haptic('medium');
+                const id = delBtn.dataset.adminDel;
+                state.data.games = state.data.games.filter(g => g.id !== id);
+                persistOwnerData();
+                renderAdminGamesList();
+                renderViews();
+                showToast('Игра удалена', '🗑️');
+            }
+        });
+
+        document.getElementById('fGradientPicker').addEventListener('click', (e) => {
+            const btn = e.target.closest('[data-pick-grad]');
+            if (!btn) return;
+            state.formGradient = btn.dataset.pickGrad;
+            renderAdminFormPickers();
+        });
+
+        document.getElementById('fTagsPicker').addEventListener('click', (e) => {
+            const btn = e.target.closest('[data-pick-tag]');
+            if (!btn) return;
+            const tag = btn.dataset.pickTag;
+            if (state.formTags.includes(tag)) {
+                state.formTags = state.formTags.filter(t => t !== tag);
+            } else {
+                state.formTags.push(tag);
+            }
+            renderAdminFormPickers();
+        });
+
+        // Сохранение игры
+        document.getElementById('gameEditForm').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const editId = document.getElementById('editGameId').value;
+            const isFeatured = document.getElementById('fFeatured').checked;
+
+            if (isFeatured) {
+                state.data.games.forEach(g => { g.featured = false; });
+            }
+
+            const payload = {
+                id: editId || ('game-' + Date.now()),
+                title: document.getElementById('fTitle').value.trim(),
+                category: document.getElementById('fCategory').value,
+                platform: document.getElementById('fPlatform').value,
+                version: document.getElementById('fVersion').value.trim() || 'v1.0',
+                size: document.getElementById('fSize').value.trim() || 'Web',
+                emoji: document.getElementById('fEmoji').value.trim() || '🎮',
+                iconUrl: document.getElementById('fIconUrl').value.trim(),
+                gradient: state.formGradient,
+                tags: [...state.formTags],
+                downloadUrl: document.getElementById('fDownloadUrl').value.trim(),
+                playUrl: document.getElementById('fPlayUrl').value.trim(),
+                description: document.getElementById('fDesc').value.trim(),
+                whatsNew: document.getElementById('fWhatsNew').value.trim(),
+                featured: isFeatured
+            };
+
+            if (editId) {
+                const idx = state.data.games.findIndex(g => g.id === editId);
+                if (idx !== -1) {
+                    payload.rating = state.data.games[idx].rating || 5.0;
+                    payload.downloads = state.data.games[idx].downloads || 0;
+                    state.data.games[idx] = payload;
+                }
+                showToast('Игра обновлена!', '✅');
+            } else {
+                payload.rating = 5.0;
+                payload.downloads = 0;
+                state.data.games.unshift(payload);
+                showToast('Игра добавлена в маркет!', '🎉');
+            }
+
+            persistOwnerData();
+            closeGameForm();
+            renderAdminGamesList();
+            renderViews();
+        });
+
+        // Сохранение настроек маркета
+        document.getElementById('adminTabMarket').addEventListener('submit', (e) => {
+            e.preventDefault();
+            state.data.market.title = document.getElementById('mTitle').value.trim() || 'MY GAME STORE';
+            state.data.market.subtitle = document.getElementById('mSubtitle').value.trim();
+            state.data.market.logo = document.getElementById('mLogo').value.trim() || '🎮';
+            state.data.market.telegram = document.getElementById('mTelegram').value.trim();
+            const newPin = document.getElementById('mPin').value.trim();
+            if (newPin) {
+                state.data.market.pin = newPin;
+            }
+            persistOwnerData();
+            renderBrand();
+            showToast('Настройки маркета сохранены', '✅');
+        });
+
+        // Публикация
+        document.getElementById('downloadJsonBtn').addEventListener('click', downloadCatalogJson);
+
+        document.getElementById('copyCodeBtn').addEventListener('click', () => {
+            const code = `const DEFAULT_DATA = ${JSON.stringify(state.data, null, 4)};`;
+            copyText(code);
+            showToast('Код DEFAULT_DATA скопирован', '📋');
+        });
+
+        document.getElementById('resetLocalBtn').addEventListener('click', async () => {
+            if (!state.resetConfirmStep) {
+                state.resetConfirmStep = true;
+                showToast('Нажмите ещё раз для сброса локальных правок', '⚠️');
+                setTimeout(() => { state.resetConfirmStep = false; }, 3500);
+                return;
+            }
+            state.resetConfirmStep = false;
+            try { localStorage.removeItem(STORAGE_KEYS.OVERRIDE); } catch (_) {}
+            state.data = deepClone(DEFAULT_DATA);
+            await loadStoreData();
+            renderBrand();
+            renderAdminGamesList();
+            fillMarketForm();
+            renderViews();
+            showToast('Локальные изменения сброшены', '♻️');
+        });
+    }
+
+    // =========================================================================
+    // 11. ИНИЦИАЛИЗАЦИЯ ПРИЛОЖЕНИЯ
+    // =========================================================================
+    document.addEventListener('DOMContentLoaded', async () => {
+        initTelegram();
+        await loadStoreData();
+        renderBrand();
+        renderFilters();
+        renderViews();
+        bindEvents();
+
+        // Поддержка прямой ссылки на игру (?app=ID)
+        try {
+            const params = new URLSearchParams(window.location.search);
+            const appId = params.get('app');
+            if (appId && state.data.games.some(g => g.id === appId)) {
+                setTimeout(() => openGameSheet(appId), 250);
+            }
+        } catch (_) {}
+    });
+</script>
+</body>
+</html>
